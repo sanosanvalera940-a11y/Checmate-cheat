@@ -17,11 +17,41 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Fix project structure
+        run: |
+          cd app
+          mkdir -p src/main/java/com/donix/chessmate src/main/cpp
+          cp *.kt src/main/java/com/donix/chessmate/ 2>/dev/null || true
+          cp AndroidManifest.xml src/main/ 2>/dev/null || true
+          cp *.cpp *.hpp src/main/cpp/ 2>/dev/null || true
+
       - name: Install Gradle
         run: |
           wget https://services.gradle.org/distributions/gradle-8.7-bin.zip
           unzip -d /opt/gradle gradle-8.7-bin.zip
           echo "/opt/gradle/gradle-8.7/bin" >> $GITHUB_PATH
+
+      - name: Create settings.gradle
+        run: |
+          cd app
+          cat > settings.gradle << 'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "Checmate-cheat"
+          include ':app'
+          EOF
 
       - name: Build Debug APK
         run: |
