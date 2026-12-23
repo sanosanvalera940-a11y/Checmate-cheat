@@ -19,11 +19,10 @@ jobs:
 
       - name: Fix project structure
         run: |
-          cd app
-          mkdir -p src/main/java/com/donix/chessmate src/main/cpp
-          cp *.kt src/main/java/com/donix/chessmate/ 2>/dev/null || true
-          cp AndroidManifest.xml src/main/ 2>/dev/null || true
-          cp *.cpp *.hpp src/main/cpp/ 2>/dev/null || true
+          mkdir -p app/src/main/java/com/donix/chessmate app/src/main/cpp
+          cp app/*.kt app/src/main/java/com/donix/chessmate/ 2>/dev/null || true
+          cp app/AndroidManifest.xml app/src/main/ 2>/dev/null || true
+          cp app/*.cpp app/*.hpp app/src/main/cpp/ 2>/dev/null || true
 
       - name: Install Gradle
         run: |
@@ -31,9 +30,8 @@ jobs:
           unzip -d /opt/gradle gradle-8.7-bin.zip
           echo "/opt/gradle/gradle-8.7/bin" >> $GITHUB_PATH
 
-      - name: Create settings.gradle
+      - name: Create settings.gradle in ROOT
         run: |
-          cd app
           cat > settings.gradle << 'EOF'
           pluginManagement {
               repositories {
@@ -54,9 +52,7 @@ jobs:
           EOF
 
       - name: Build Debug APK
-        run: |
-          cd app
-          gradle assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
