@@ -51,6 +51,10 @@ jobs:
           include ':app'
           EOF
 
+      - name: Patch app/build.gradle with plugin version
+        run: |
+          sed -i "s/id 'com.android.application'/id 'com.android.application' version '8.5.2'/" app/build.gradle
+
       - name: Build Debug APK
         run: gradle assembleDebug
 
